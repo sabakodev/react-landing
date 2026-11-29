@@ -8,6 +8,7 @@ import { CtaSection } from '@/components/home/CtaSection'
 import { ProductSpotlightBanner } from '@/components/home/ProductSpotlight'
 import { ProductsStrip } from '@/components/home/ProductsStrip'
 import { ClientLogoStrip } from '@/components/work/ClientLogoStrip'
+import { PartnerLogos } from '@/components/home/PartnerLogos'
 import { getFeaturedAnnouncement } from '@/lib/api/announcements'
 import { SITE_DESCRIPTION } from '@/lib/seo/jsonld'
 import { HOME_TITLE, localeAlternates, pageMetadata } from '@/lib/seo/metadata'
@@ -27,6 +28,7 @@ export default async function HomePage() {
 		<>
 			<HeroSection services={services} />
 			<ClientLogoStrip label="Trusted by teams at" />
+			<PartnerLogos />
 			{announcement && <ProductSpotlightBanner announcement={announcement} />}
 			<StatsSection />
 			<ServicesSection services={services} />
