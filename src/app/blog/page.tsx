@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo/metadata'
 import Link from 'next/link'
 import { ArrowRight, Calendar, User } from 'lucide-react'
-import { getPosts } from '@/lib/graphql/adapters/posts'
+import { getPosts, type BlogPost } from '@/lib/graphql/adapters/posts'
 import { BlogGrid } from '@/components/blog/BlogGrid'
 
 export const metadata: Metadata = pageMetadata({
@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 	path: '/blog',
 })
 
-export const revalidate = 60
+export const revalidate = 86400
 
 const PAGE_SIZE = 6
 
@@ -23,8 +23,13 @@ function formatDate(iso: string) {
 }
 
 export default async function BlogPage() {
-	// First batch: server-rendered for SEO
-	const all = await getPosts()
+	// First batch: server-rendered for SEO. A CMS failure must not fail the build.
+	let all: BlogPost[] = []
+	try {
+		all = await getPosts()
+	} catch (error) {
+		console.error('Failed to fetch posts for /blog:', error)
+	}
 	const [featured, ...rest] = all
 	const initialItems = rest.slice(0, PAGE_SIZE - 1)
 	const initialCursor = initialItems.length ? initialItems[initialItems.length - 1].slug : null

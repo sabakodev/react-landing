@@ -23,7 +23,7 @@ export const wpClient = new GraphQLClient(endpoint, {
 	fetch: (url, init) =>
 		fetch(url, {
 			...init,
-			next: { revalidate: 60 }, // ISR: revalidate every 60 s
+			next: { revalidate: 86400 }, // ISR: revalidate daily; routes cannot refresh faster than this
 		}),
 })
 

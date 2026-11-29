@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import { ArrowLeft, Calendar, Clock, ArrowRight } from 'lucide-react'
 import { BlogPost, getPost, getPosts } from '@/lib/graphql/adapters/posts'
@@ -9,7 +10,7 @@ import { blogPosting, breadcrumb } from '@/lib/seo/jsonld'
 import { pageMetadata } from '@/lib/seo/metadata'
 
 // Allow images from WP CMS domain
-export const revalidate = 600
+export const revalidate = 86400
 
 function formatDate(iso: string) {
 	return new Date(iso).toLocaleDateString('en-US', {
@@ -20,7 +21,7 @@ function formatDate(iso: string) {
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
 	const params = await props.params
 	const post = await getPost(params.slug)
-	if (!post) return { title: 'Post Not Found' }
+	if (!post) notFound()
 
 	const meta = pageMetadata({ title: post.title, description: post.excerpt, path: `/blog/${params.slug}` })
 	return {
@@ -56,21 +57,20 @@ export async function generateStaticParams() {
 export default async function BlogPostPage(props: { params: Promise<{ slug: string }> }) {
 	const params = await props.params
 	const post = await getPost(params.slug)
+	if (!post) notFound()
 
 	return (
 		<article>
-			{post && (
-				<JsonLd
-					data={[
-						blogPosting(post),
-						breadcrumb([
-							{ name: 'Home', path: '/' },
-							{ name: 'Blog', path: '/blog' },
-							{ name: post.title, path: `/blog/${post.slug}` },
-						]),
-					]}
-				/>
-			)}
+			<JsonLd
+				data={[
+					blogPosting(post),
+					breadcrumb([
+						{ name: 'Home', path: '/' },
+						{ name: 'Blog', path: '/blog' },
+						{ name: post.title, path: `/blog/${post.slug}` },
+					]),
+				]}
+			/>
 			{/* Header */}
 			<header className="border-b border-(--border) pt-32 pb-16">
 				<div className="mx-auto max-w-3xl px-6 lg:px-8">
@@ -82,17 +82,11 @@ export default async function BlogPostPage(props: { params: Promise<{ slug: stri
 						Back to Blog
 					</Link>
 
-					{post && <HeaderSection post={post} />}
-
-					{!post && (
-						<h1 className="text-4xl font-bold text-(--text) leading-tight mt-2 mb-6">
-							Article not found
-						</h1>
-					)}
+					<HeaderSection post={post} />
 				</div>
 			</header>
 
-			{post && <ContentSection post={post} />}
+			<ContentSection post={post} />
 
 			{/* Bottom nav */}
 			<section className="border-t border-(--border) bg-(--bg-subtle) py-16">

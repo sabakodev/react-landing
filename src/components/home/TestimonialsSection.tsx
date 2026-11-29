@@ -11,12 +11,6 @@ const testimonials = [
 		company: 'Government Agency, Jakarta',
 	},
 	{
-		id: 't2',
-		quote: 'The mobile app they built for our logistics operations completely transformed how our drivers and dispatchers communicate. Real-time, reliable, beautiful.',
-		author: 'VP of Operations',
-		company: 'Logistics Group, Surabaya',
-	},
-	{
 		id: 't3',
 		quote: 'From smart building sensors to the management dashboard, SABAKO handled every layer of the stack with expertise. We have never had a smoother IoT deployment.',
 		author: 'CTO',
