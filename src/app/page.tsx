@@ -28,11 +28,11 @@ export default async function HomePage() {
 		<>
 			<HeroSection services={services} />
 			<ClientLogoStrip label="Trusted by teams at" />
-			<PartnerLogos />
 			{announcement && <ProductSpotlightBanner announcement={announcement} />}
 			<StatsSection />
 			<ServicesSection services={services} />
 			<ProductsStrip />
+			<PartnerLogos />
 			<WorkSection />
 			{/* <TestimonialsSection /> */}
 			<CtaSection />
