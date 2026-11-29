@@ -120,8 +120,8 @@ export async function getPost(slug: string): Promise<BlogPost | null> {
 	if (!hasWpEndpoint()) return null
 	try {
 		const data = await wpClient.request<PostBySlugQueryResponse>(GET_POST_BY_SLUG, { slug })
-		if (!data.postBy) return null
-		return normalizeWpPost(data.postBy)
+		if (!data.post) return null
+		return normalizeWpPost(data.post)
 	} catch (error) {
 		const fallback = fallbackPosts.find((p) => p.slug === slug)
 		if (!fallback) throw error
