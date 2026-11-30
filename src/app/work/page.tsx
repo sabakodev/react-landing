@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 	path: '/work',
 })
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const PAGE_SIZE = 9
 

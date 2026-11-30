@@ -142,7 +142,7 @@ export type PostsQueryResponse = {
 }
 
 export type PostBySlugQueryResponse = {
-	postBy: WPPost | null
+	post: WPPost | null
 }
 
 export type WorksQueryResponse = {

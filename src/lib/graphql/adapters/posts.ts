@@ -5,7 +5,8 @@
  * No mock data — if the endpoint is unavailable, an empty array / null is returned.
  */
 
-import { wpClient } from '@/lib/graphql/client'
+import { hasWpEndpoint, wpClient } from '@/lib/graphql/client'
+import { fallbackPosts } from '@/lib/graphql/adapters/postsFallback'
 import { GET_POSTS, GET_POST_BY_SLUG } from '@/lib/graphql/queries/posts'
 import type {
 	PostsQueryResponse,
@@ -84,7 +85,13 @@ const PAGE_SIZE = 100
 /** Safety cap: at most PAGE_SIZE * MAX_PAGES posts are fetched */
 const MAX_PAGES = 20
 
+/**
+ * All posts, newest first as WordPress returns them.
+ * No endpoint configured: []. CMS unreachable or erroring: the temporary fallback copies,
+ * so an outage never looks like "these posts no longer exist".
+ */
 export async function getPosts(): Promise<BlogPost[]> {
+	if (!hasWpEndpoint()) return []
 	try {
 		const posts: BlogPost[] = []
 		let after: string | null = null
@@ -97,18 +104,28 @@ export async function getPosts(): Promise<BlogPost[]> {
 			after = endCursor
 		}
 		return posts
-	} catch {
-		return []
+	} catch (error) {
+		console.warn('WordPress unreachable; serving fallback post list.', error)
+		return fallbackPosts
 	}
 }
 
+/**
+ * One post by slug.
+ * WordPress answers "no such post": null (the page returns a real 404).
+ * CMS unreachable or erroring: the fallback copy for that slug, otherwise the error is
+ * re-thrown so the page fails with a 5xx instead of a soft 404.
+ */
 export async function getPost(slug: string): Promise<BlogPost | null> {
+	if (!hasWpEndpoint()) return null
 	try {
 		const data = await wpClient.request<PostBySlugQueryResponse>(GET_POST_BY_SLUG, { slug })
-		console.debug(data.postBy?.author?.node?.name)
-		if (!data.postBy) return null
-		return normalizeWpPost(data.postBy)
+		if (!data.post) return null
+		return normalizeWpPost(data.post)
 	} catch (error) {
-		return null
+		const fallback = fallbackPosts.find((p) => p.slug === slug)
+		if (!fallback) throw error
+		console.warn(`WordPress unreachable; serving fallback copy of /blog/${slug}.`)
+		return fallback
 	}
 }

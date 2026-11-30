@@ -1,4 +1,4 @@
-import { getPosts } from '@/lib/graphql/adapters/posts'
+import { getPosts, type BlogPost } from '@/lib/graphql/adapters/posts'
 import { getWorks } from '@/lib/graphql/adapters/works'
 import type { Work } from '@/lib/graphql/adapters/works'
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/seo/jsonld'
@@ -21,7 +21,12 @@ export async function GET() {
 	} catch (error) {
 		console.error('Failed to fetch works for llms.txt:', error)
 	}
-	const posts = (await getPosts()).slice(0, LATEST_LIMIT)
+	let posts: BlogPost[] = []
+	try {
+		posts = (await getPosts()).slice(0, LATEST_LIMIT)
+	} catch (error) {
+		console.error('Failed to fetch posts for llms.txt:', error)
+	}
 
 	const lines: string[] = [
 		'# SABAKO',
