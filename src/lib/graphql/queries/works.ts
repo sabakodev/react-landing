@@ -5,7 +5,7 @@
  * Assumes a Custom Post Type registered as "work" with slug "works"
  * and custom fields exposed via ACF + WPGraphQL ACF.
  *
- * Field group name "workField" — update to match your ACF group.
+ * ACF field group "workField": client, type (list), copy (outcome), challenge, solution.
  */
 
 import { gql } from 'graphql-request'
@@ -32,17 +32,14 @@ export const GET_WORKS = gql`
             mediaDetails { width height }
           }
         }
-        # engagementKind and clientDescriptor (see WPWork type) must be added to the workField
-        # block of both GET_WORKS and GET_WORK_BY_SLUG in the same deploy that creates those
-        # ACF fields; requesting them earlier makes WPGraphQL reject the whole query.
+        # Request only fields that exist in the ACF group: WPGraphQL rejects the whole query on an
+        # unknown field. engagementKind and clientDescriptor (see WPWork type) go here and in
+        # GET_WORK_BY_SLUG in the same deploy that creates those ACF fields.
+        excerpt(format: RENDERED)
         workField {
           client
-          year
           type
-          category
-          description
-          featured
-          tags
+          copy
         }
 		  categories {
           nodes { id databaseId name slug }
@@ -57,8 +54,8 @@ export const GET_WORKS = gql`
 
 /** Fetch a single work by slug — full content */
 export const GET_WORK_BY_SLUG = gql`
-  query GetWorkBySlug($slug: String!) {
-    workBy(slug: $slug) {
+  query GetWorkBySlug($slug: ID!) {
+    work(id: $slug, idType: SLUG) {
       id
       databaseId
       title
@@ -73,17 +70,13 @@ export const GET_WORK_BY_SLUG = gql`
           mediaDetails { width height }
         }
       }
+      excerpt(format: RENDERED)
       workField {
         client
-        year
         type
-        category
-        description
+        copy
         challenge
         solution
-        outcome
-        tags
-        featured
       }
 		categories {
         nodes { id databaseId name slug }

@@ -91,18 +91,16 @@ export type WPWork = WPNode & {
 	date: string
 	modified?: string
 	content?: string
-	/** ACF or custom fields – adapt field names to match your WP setup */
+	excerpt?: string
+	/** ACF group "workField" as exposed by WPGraphQL */
 	workField?: {
 		client?: string
-		year?: string
-		type?: 'web' | 'mobile' | 'iot'
-		category?: string
-		description?: string
+		/** ACF checkbox: a list such as ["web"] */
+		type?: string[] | string
+		/** Outcome / results copy */
+		copy?: string
 		challenge?: string
 		solution?: string
-		outcome?: string
-		tags?: string[]
-		featured?: boolean
 		/**
 		 * Evidence kind: client | client-confidential | research | advisory.
 		 * Not yet created in ACF and not yet requested by the queries; ACF select
@@ -117,7 +115,7 @@ export type WPWork = WPNode & {
 	tags?: { nodes: WPTag[] }
 }
 
-export type WPWorkCard = Pick<WPWork, 'id' | 'databaseId' | 'title' | 'slug' | 'date' | 'modified' | 'featuredImage' | 'categories' | 'tags' | 'workField'>
+export type WPWorkCard = Pick<WPWork, 'id' | 'databaseId' | 'title' | 'slug' | 'date' | 'modified' | 'featuredImage' | 'categories' | 'tags' | 'workField' | 'excerpt'>
 
 // --------------------------------------------------------------------------
 // GraphQL connection wrappers
@@ -150,7 +148,7 @@ export type WorksQueryResponse = {
 }
 
 export type WorkBySlugQueryResponse = {
-	workBy: WPWork | null
+	work: WPWork | null
 }
 
 export type CategoriesQueryResponse = {

@@ -145,6 +145,8 @@ function toEngagementKind(raw: string | string[] | undefined): EngagementKind {
 	return ENGAGEMENT_KINDS.includes(value as EngagementKind) ? (value as EngagementKind) : 'client'
 }
 
+const WORK_TYPES: Work['type'][] = ['web', 'mobile', 'iot']
+
 function normalizeWpWork(w: WPWork | WPWorkCard): Work {
 	const f = w.workField
 	const engagementKind = toEngagementKind(f?.engagementKind)
@@ -152,20 +154,22 @@ function normalizeWpWork(w: WPWork | WPWorkCard): Work {
 		engagementKind === 'client-confidential'
 			? f?.clientDescriptor || 'Confidential client'
 			: f?.client ?? ''
+	const rawType = Array.isArray(f?.type) ? f?.type[0] : f?.type
 	return {
 		id: String(w.databaseId),
 		slug: w.slug,
 		title: w.title,
 		client,
-		year: f?.year ?? w.date?.split('-')[0] ?? '',
-		type: (f?.type as Work['type']) ?? 'web',
-		category: f?.category ?? '',
-		description: f?.description ?? '',
-		challenge: (w as WPWork).workField?.challenge,
-		solution: (w as WPWork).workField?.solution,
-		outcome: (w as WPWork).workField?.outcome,
-		tags: f?.tags ?? [],
-		featured: f?.featured ?? false,
+		year: w.date?.split('-')[0] ?? '',
+		type: WORK_TYPES.includes(rawType as Work['type']) ? (rawType as Work['type']) : 'web',
+		category: w.categories?.nodes?.[0]?.name ?? '',
+		description: (w.excerpt ?? '').replace(/<[^>]+>/g, '').trim(),
+		challenge: f?.challenge || undefined,
+		solution: f?.solution || undefined,
+		outcome: f?.copy || undefined,
+		tags: w.tags?.nodes?.map((t) => t.name) ?? [],
+		// The CMS has no "featured" flag; every published work counts as featured
+		featured: true,
 		coverImage: w.featuredImage?.node?.sourceUrl,
 		content: (w as WPWork).content || undefined,
 		categories: w.categories?.nodes?.map((c) => ({ name: c.name, slug: c.slug })) ?? [],
@@ -225,8 +229,8 @@ export async function getWork(slug: string): Promise<Work | null> {
 	if (!hasWpEndpoint()) return allowMock ? mockWorks.find((w) => w.slug === slug) ?? null : null
 	try {
 		const data = await wpClient.request<WorkBySlugQueryResponse>(GET_WORK_BY_SLUG, { slug })
-		if (!data.workBy) return null
-		return normalizeWpWork(data.workBy)
+		if (!data.work) return null
+		return normalizeWpWork(data.work)
 	} catch (error) {
 		if (!allowMock) throw error
 		return mockWorks.find((w) => w.slug === slug) ?? null
