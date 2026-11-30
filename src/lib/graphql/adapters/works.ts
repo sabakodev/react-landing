@@ -45,6 +45,8 @@ export type Work = {
 	tags: string[]
 	featured: boolean
 	coverImage?: string
+	/** Alt text of the featured image (falls back to the title) */
+	coverImageAlt?: string
 	/** Rendered HTML body from WordPress (detail query only) */
 	content?: string
 	/** WordPress categories — used to link works to catalog services */
@@ -171,6 +173,7 @@ function normalizeWpWork(w: WPWork | WPWorkCard): Work {
 		// The CMS has no "featured" flag; every published work counts as featured
 		featured: true,
 		coverImage: w.featuredImage?.node?.sourceUrl,
+		coverImageAlt: w.featuredImage?.node?.altText || w.title,
 		content: (w as WPWork).content || undefined,
 		categories: w.categories?.nodes?.map((c) => ({ name: c.name, slug: c.slug })) ?? [],
 		modified: w.modified,
