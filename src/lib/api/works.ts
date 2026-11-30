@@ -12,7 +12,7 @@
  *       nodes {
  *         slug
  *         title
- *         workFields {
+ *         workField {
  *           category
  *           client
  *           year

@@ -92,7 +92,7 @@ export type WPWork = WPNode & {
 	modified?: string
 	content?: string
 	/** ACF or custom fields – adapt field names to match your WP setup */
-	workFields?: {
+	workField?: {
 		client?: string
 		year?: string
 		type?: 'web' | 'mobile' | 'iot'
@@ -117,7 +117,7 @@ export type WPWork = WPNode & {
 	tags?: { nodes: WPTag[] }
 }
 
-export type WPWorkCard = Pick<WPWork, 'id' | 'databaseId' | 'title' | 'slug' | 'date' | 'modified' | 'featuredImage' | 'categories' | 'tags' | 'workFields'>
+export type WPWorkCard = Pick<WPWork, 'id' | 'databaseId' | 'title' | 'slug' | 'date' | 'modified' | 'featuredImage' | 'categories' | 'tags' | 'workField'>
 
 // --------------------------------------------------------------------------
 // GraphQL connection wrappers

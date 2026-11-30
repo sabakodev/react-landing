@@ -5,7 +5,7 @@
  * Assumes a Custom Post Type registered as "work" with slug "works"
  * and custom fields exposed via ACF + WPGraphQL ACF.
  *
- * Field group name "workFields" — update to match your ACF group.
+ * Field group name "workField" — update to match your ACF group.
  */
 
 import { gql } from 'graphql-request'
@@ -32,10 +32,10 @@ export const GET_WORKS = gql`
             mediaDetails { width height }
           }
         }
-        # engagementKind and clientDescriptor (see WPWork type) must be added to the workFields
+        # engagementKind and clientDescriptor (see WPWork type) must be added to the workField
         # block of both GET_WORKS and GET_WORK_BY_SLUG in the same deploy that creates those
         # ACF fields; requesting them earlier makes WPGraphQL reject the whole query.
-        workFields {
+        workField {
           client
           year
           type
@@ -73,7 +73,7 @@ export const GET_WORK_BY_SLUG = gql`
           mediaDetails { width height }
         }
       }
-      workFields {
+      workField {
         client
         year
         type
