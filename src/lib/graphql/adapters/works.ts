@@ -146,7 +146,7 @@ function toEngagementKind(raw: string | string[] | undefined): EngagementKind {
 }
 
 function normalizeWpWork(w: WPWork | WPWorkCard): Work {
-	const f = w.workFields
+	const f = w.workField
 	const engagementKind = toEngagementKind(f?.engagementKind)
 	const client =
 		engagementKind === 'client-confidential'
@@ -161,9 +161,9 @@ function normalizeWpWork(w: WPWork | WPWorkCard): Work {
 		type: (f?.type as Work['type']) ?? 'web',
 		category: f?.category ?? '',
 		description: f?.description ?? '',
-		challenge: (w as WPWork).workFields?.challenge,
-		solution: (w as WPWork).workFields?.solution,
-		outcome: (w as WPWork).workFields?.outcome,
+		challenge: (w as WPWork).workField?.challenge,
+		solution: (w as WPWork).workField?.solution,
+		outcome: (w as WPWork).workField?.outcome,
 		tags: f?.tags ?? [],
 		featured: f?.featured ?? false,
 		coverImage: w.featuredImage?.node?.sourceUrl,
