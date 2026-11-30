@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import { ArrowRight, ArrowLeft, Globe, Smartphone, Cpu } from 'lucide-react'
 import { getWork, getWorks } from '@/lib/graphql/adapters/works'
@@ -28,7 +29,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 	const params = await props.params
 	const work = await getWork(params.slug)
 	if (!work) return { title: 'Project Not Found' }
-	return pageMetadata({ title: `${work.title} — Case Study`, description: work.description, path: `/work/${work.slug}` })
+	const meta = pageMetadata({ title: `${work.title} — Case Study`, description: work.description, path: `/work/${work.slug}` })
+	if (!work.coverImage) return meta
+	// The featured image replaces the default share image for this case study
+	const images = [{ url: work.coverImage, alt: work.coverImageAlt }]
+	return { ...meta, openGraph: { ...meta.openGraph, images }, twitter: { ...meta.twitter, images } }
 }
 
 const typeIcon: Record<string, React.ElementType> = {
@@ -77,10 +82,15 @@ export default async function WorkCaseStudyPage(props: Props) {
 						<div className={`p-2 border border-(--border) ${typeColor[work.type]}`}>
 							<Icon size={18} aria-hidden="true" />
 						</div>
-						<span className={`text-xs font-mono uppercase tracking-widest ${typeColor[work.type]}`}>
-							{work.category}
+						{work.category && (
+							<span className={`text-xs font-mono uppercase tracking-widest ${typeColor[work.type]}`}>
+								{work.category}
+							</span>
+						)}
+						<span className="text-xs font-mono text-(--text-subtle)">
+							{work.category ? '· ' : ''}
+							{work.year}
 						</span>
-						<span className="text-xs font-mono text-(--text-subtle)">· {work.year}</span>
 						{work.engagementLabel && (
 							<span className="px-2 py-0.5 text-xs font-mono border border-(--border) text-(--text-muted)">
 								{work.engagementLabel}
@@ -109,6 +119,24 @@ export default async function WorkCaseStudyPage(props: Props) {
 					</div>
 				</div>
 			</header>
+
+			{/* Featured image */}
+			{work.coverImage && (
+				<div className="border-b border-(--border)">
+					<div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
+						<div className="relative w-full aspect-video lg:aspect-[21/9] overflow-hidden bg-(--bg-subtle) border border-(--border)">
+							<Image
+								src={work.coverImage}
+								alt={work.coverImageAlt ?? work.title}
+								fill
+								className="object-cover"
+								priority
+								sizes="(max-width: 1280px) 100vw, 1216px"
+							/>
+						</div>
+					</div>
+				</div>
+			)}
 
 			{/* Overview */}
 			<section className="py-16 border-b border-(--border)" aria-label="Project overview">

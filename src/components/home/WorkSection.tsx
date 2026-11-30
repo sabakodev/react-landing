@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight, Globe, Smartphone, Cpu } from 'lucide-react'
 import { getWorks } from '@/lib/graphql/adapters/works'
 import type { Work } from '@/lib/graphql/adapters/works'
@@ -59,6 +60,17 @@ export async function WorkSection() {
 									href={`/work/${project.slug}`}
 									className="bg-(--bg) p-8 flex flex-col group hover:bg-white dark:hover:bg-neutral-900 transition-colors"
 								>
+									{project.coverImage && (
+										<div className="relative -mx-8 -mt-8 mb-8 aspect-video overflow-hidden bg-(--bg-subtle) border-b border-(--border)">
+											<Image
+												src={project.coverImage}
+												alt=""
+												fill
+												className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+												sizes="(max-width: 768px) 100vw, 410px"
+											/>
+										</div>
+									)}
 									<div className="flex items-center justify-between mb-8">
 										<div className={`p-2 border border-(--border) ${typeColor[project.type]} ${typeColorHover[project.type]}`}>
 											<Icon size={16} aria-hidden="true" />

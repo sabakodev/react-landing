@@ -8,6 +8,7 @@
  */
 
 import { wpClient, hasWpEndpoint } from '@/lib/graphql/client'
+import { rewriteMediaUrls } from '@/lib/graphql/mediaUrl'
 import { GET_WORKS, GET_WORK_BY_SLUG } from '@/lib/graphql/queries/works'
 import type {
 	WorksQueryResponse,
@@ -45,6 +46,8 @@ export type Work = {
 	tags: string[]
 	featured: boolean
 	coverImage?: string
+	/** Alt text of the featured image (falls back to the title) */
+	coverImageAlt?: string
 	/** Rendered HTML body from WordPress (detail query only) */
 	content?: string
 	/** WordPress categories — used to link works to catalog services */
@@ -170,8 +173,9 @@ function normalizeWpWork(w: WPWork | WPWorkCard): Work {
 		tags: w.tags?.nodes?.map((t) => t.name) ?? [],
 		// The CMS has no "featured" flag; every published work counts as featured
 		featured: true,
-		coverImage: w.featuredImage?.node?.sourceUrl,
-		content: (w as WPWork).content || undefined,
+		coverImage: rewriteMediaUrls(w.featuredImage?.node?.sourceUrl),
+		coverImageAlt: w.featuredImage?.node?.altText || w.title,
+		content: rewriteMediaUrls((w as WPWork).content) || undefined,
 		categories: w.categories?.nodes?.map((c) => ({ name: c.name, slug: c.slug })) ?? [],
 		modified: w.modified,
 		engagementKind,

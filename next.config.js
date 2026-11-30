@@ -6,6 +6,7 @@ const nextConfig = {
 			{ protocol: 'https', hostname: 'images.unsplash.com' },
 			{ protocol: 'https', hostname: 'tailwindui.com' },
 			{ protocol: 'https', hostname: 'cms.sabako.id' },
+			{ protocol: 'https', hostname: 'img.sabako.id' },
 		],
 
 	},

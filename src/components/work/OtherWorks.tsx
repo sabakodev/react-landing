@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import { getWorks } from '@/lib/graphql/adapters/works'
 
@@ -32,6 +33,11 @@ export async function OtherWorks({ current }: { current: string }) {
 							href={`/work/${p.slug}`}
 							className="bg-(--bg) p-6 flex items-start gap-4 group hover:bg-(--bg-subtle) transition-colors"
 						>
+							{p.coverImage && (
+								<div className="relative shrink-0 w-20 aspect-[4/3] overflow-hidden bg-(--bg-subtle) border border-(--border)">
+									<Image src={p.coverImage} alt="" fill className="object-cover" sizes="80px" />
+								</div>
+							)}
 							<div className="flex-1 min-w-0">
 								{p.category && (
 									<p className="text-xs font-mono text-(--text-subtle) uppercase tracking-widest mb-1">

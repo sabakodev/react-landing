@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight, Loader2, CheckCircle } from 'lucide-react'
 import { useInfiniteScroll } from '@/lib/hooks/useInfiniteScroll'
 import { useButtonTracking } from '@/lib/analytics/useButtonTracking'
@@ -45,6 +46,17 @@ function WorkCard({ project, onTrack }: { project: Work; onTrack: () => void }) 
 			className="bg-[var(--bg)] p-8 flex flex-col group hover:bg-[var(--bg-subtle)] transition-colors"
 			onClick={onTrack}
 		>
+			{project.coverImage && (
+				<div className="relative -mx-8 -mt-8 mb-6 aspect-video overflow-hidden bg-(--bg-subtle) border-b border-(--border)">
+					<Image
+						src={project.coverImage}
+						alt=""
+						fill
+						className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+						sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 410px"
+					/>
+				</div>
+			)}
 			<div className="flex items-center justify-between mb-6">
 				<span className={`text-xs font-mono uppercase tracking-wider ${categoryColors[project.type] || 'text-[var(--brand)]'}`}>
 					{project.category}

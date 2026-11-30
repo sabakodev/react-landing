@@ -7,6 +7,7 @@
 
 import { hasWpEndpoint, wpClient } from '@/lib/graphql/client'
 import { fallbackPosts } from '@/lib/graphql/adapters/postsFallback'
+import { rewriteMediaUrls } from '@/lib/graphql/mediaUrl'
 import { GET_POSTS, GET_POST_BY_SLUG } from '@/lib/graphql/queries/posts'
 import type {
 	PostsQueryResponse,
@@ -71,8 +72,8 @@ function normalizeWpPost(post: WPPost | WPPostCard): BlogPost {
 		tags: full.tags?.nodes?.map((t) => t.name) ?? [],
 		excerpt: full.seo?.metaDesc ?? (full.excerpt ?? '').replace(/<[^>]+>/g, '').trim(),
 		keyword: ['sabako', full.seo?.focuskw ?? 'blog'],
-		content: rawContent,
-		coverImage: post.featuredImage?.node?.sourceUrl,
+		content: rewriteMediaUrls(rawContent),
+		coverImage: rewriteMediaUrls(post.featuredImage?.node?.sourceUrl),
 		coverImageAlt: post.featuredImage?.node?.altText ?? post.title,
 	}
 }
