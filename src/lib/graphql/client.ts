@@ -14,6 +14,9 @@ import { GraphQLClient } from 'graphql-request'
 
 const endpoint = process.env.NEXT_PUBLIC_WP_GRAPHQL_URL ?? ''
 
+/** Cache tag on every WordPress request; see app/api/revalidate */
+export const WP_CACHE_TAG = 'wordpress'
+
 /** Shared singleton client. Reuse across all query files. */
 export const wpClient = new GraphQLClient(endpoint, {
 	headers: {
@@ -23,7 +26,8 @@ export const wpClient = new GraphQLClient(endpoint, {
 	fetch: (url, init) =>
 		fetch(url, {
 			...init,
-			next: { revalidate: 86400 }, // ISR: revalidate daily; routes cannot refresh faster than this
+			// Daily ISR fallback; /api/revalidate expires the tag as soon as WordPress saves
+			next: { revalidate: 86400, tags: [WP_CACHE_TAG] },
 		}),
 })
 
