@@ -1,8 +1,9 @@
 /**
  * WordPress GraphQL API adapter — Works / Portfolio.
  *
- * Live data comes from WPGraphQL (NEXT_PUBLIC_WP_GRAPHQL_URL).
- * Mock data is used only outside production (local dev without a CMS).
+ * Live data comes from WPGraphQL (NEXT_PUBLIC_WP_GRAPHQL_URL), followed by the archived
+ * works below (past projects that were never entered in WordPress). An archived work
+ * whose title also exists in WordPress is dropped in favour of the WordPress copy.
  * In production, CMS/transport errors are re-thrown so ISR keeps serving the
  * last good page instead of caching an empty list or a 404.
  */
@@ -60,10 +61,11 @@ export type Work = {
 }
 
 // ---------------------------------------------------------------------------
-// Mock data
+// Archived works: real past projects that live in code, not WordPress.
+// Moving one into WordPress (same title) makes the WordPress copy win.
 // ---------------------------------------------------------------------------
 
-const mockWorks: Work[] = ([
+const archivedWorks: Work[] = ([
 	{
 		id: 'enterprise-erp',
 		slug: 'enterprise-erp',
@@ -136,8 +138,15 @@ const mockWorks: Work[] = ([
 // Adapter helpers
 // ---------------------------------------------------------------------------
 
-/** Mock works are a local-dev convenience only; never served in production. */
-const allowMock = process.env.NODE_ENV !== 'production'
+/** Outside production a failing CMS falls back to the archived works instead of throwing. */
+const isProduction = process.env.NODE_ENV === 'production'
+
+const sameTitle = (a: Work, b: Work) => a.title.trim().toLowerCase() === b.title.trim().toLowerCase()
+
+/** WordPress works first, then archived works WordPress does not already have. */
+function withArchived(live: Work[]): Work[] {
+	return [...live, ...archivedWorks.filter((a) => !live.some((w) => sameTitle(w, a)))]
+}
 
 const PAGE_SIZE = 100
 /** Safety cap: at most PAGE_SIZE * MAX_PAGES works are fetched */
@@ -202,41 +211,44 @@ async function fetchAllWorks(): Promise<Work[]> {
 // ---------------------------------------------------------------------------
 
 /**
- * Production: returns [] when no endpoint is configured and throws on CMS or
- * transport errors. Development: falls back to mock data in both cases.
+ * WordPress works plus archived works. In production a CMS or transport error is
+ * re-thrown (ISR keeps the last good page); in development it falls back to the archive.
  */
 export async function getWorks(opts?: { featured?: boolean; limit?: number }): Promise<Work[]> {
-	let works: Work[]
-	if (!hasWpEndpoint()) {
-		works = allowMock ? mockWorks : []
-	} else {
+	let live: Work[] = []
+	if (hasWpEndpoint()) {
 		try {
-			works = await fetchAllWorks()
+			live = await fetchAllWorks()
 		} catch (error) {
-			if (!allowMock) throw error
-			// Dev only: live query failed (CPT/ACF not yet configured) — use mock fallback
-			works = mockWorks
+			if (isProduction) throw error
 		}
 	}
 
-	let result = works
+	let result = withArchived(live)
 	if (opts?.featured) result = result.filter((w) => w.featured)
 	if (opts?.limit) result = result.slice(0, opts.limit)
 	return result
 }
 
 /**
- * Returns null only when the CMS has no work with this slug.
- * In production, CMS and transport errors are re-thrown (never a 404).
+ * A WordPress work by slug, else an archived work by slug. An archived slug whose project
+ * now also exists in WordPress returns the WordPress work, so the caller can redirect to it.
+ * Returns null only when neither has the slug. In production CMS errors are re-thrown.
  */
 export async function getWork(slug: string): Promise<Work | null> {
-	if (!hasWpEndpoint()) return allowMock ? mockWorks.find((w) => w.slug === slug) ?? null : null
-	try {
-		const data = await wpClient.request<WorkBySlugQueryResponse>(GET_WORK_BY_SLUG, { slug })
-		if (!data.work) return null
-		return normalizeWpWork(data.work)
-	} catch (error) {
-		if (!allowMock) throw error
-		return mockWorks.find((w) => w.slug === slug) ?? null
+	if (hasWpEndpoint()) {
+		try {
+			const data = await wpClient.request<WorkBySlugQueryResponse>(GET_WORK_BY_SLUG, { slug })
+			if (data.work) return normalizeWpWork(data.work)
+		} catch (error) {
+			if (isProduction) throw error
+		}
 	}
+	const archived = archivedWorks.find((w) => w.slug === slug)
+	if (!archived) return null
+	if (hasWpEndpoint()) {
+		const live = (await getWorks()).find((w) => w.slug !== slug && sameTitle(w, archived))
+		if (live) return live
+	}
+	return archived
 }
