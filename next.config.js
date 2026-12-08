@@ -10,6 +10,12 @@ const nextConfig = {
 		],
 
 	},
+	async redirects() {
+		return [
+			// ERP case study slug renamed in WordPress
+			{ source: '/work/wsoososo', destination: '/work/enterprise-erp', permanent: true },
+		]
+	},
 }
 
 module.exports = nextConfig
