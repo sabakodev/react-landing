@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import { ArrowRight, ArrowLeft, Globe, Smartphone, Cpu } from 'lucide-react'
 import { getWork, getWorks } from '@/lib/graphql/adapters/works'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { OtherWorks } from '@/components/work/OtherWorks'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumb, caseStudy } from '@/lib/seo/jsonld'
@@ -52,6 +52,8 @@ export default async function WorkCaseStudyPage(props: Props) {
 	const params = await props.params
 	const work = await getWork(params.slug)
 	if (!work) notFound()
+	// An archived address whose project now lives in WordPress under another slug
+	if (work.slug !== params.slug) permanentRedirect(`/work/${work.slug}`)
 
 	const Icon = typeIcon[work.type] ?? Globe
 
