@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
 	path: '/bot',
 })
 
-const LAST_UPDATED = '2026-11-19'
+const LAST_UPDATED = '2026-12-22'
 
 const agents = [
 	{
@@ -20,7 +20,7 @@ const agents = [
 	{
 		token: 'sabako-user',
 		does: 'Fetches a page only when a person, or an AI agent acting for a person, asks for it in real time.',
-		robots: 'Only rules that name sabako-user. General rules (User-agent: *) do not apply, because each fetch is requested by a person, like a browser visit. It never crawls on its own or follows links beyond the request.',
+		robots: 'Yes, always. Rules that name sabako-user apply; when no rule names it, User-agent: * applies. It never crawls on its own or follows links beyond the request.',
 	},
 	{
 		token: 'sabako-extended',
@@ -47,9 +47,8 @@ const uses = [
 	{ use: 'Short-term caching (up to 7 days for articles, 24 hours for home and news pages)', bot: 'Yes', user: 'Yes, short-term, never linked to who asked' },
 	{ use: 'Building our search index and retrieval systems (including embeddings)', bot: 'Yes', user: 'No' },
 	{ use: 'Content and brand monitoring: alerts and reports for our customers (mentions, changes, impersonation)', bot: 'Yes', user: 'No' },
-	{ use: 'Fraud and phishing detection (section 5)', bot: 'Yes', user: 'No' },
 	{ use: 'Aggregate data analysis (link graph, freshness, language, site health, spam and quality signals)', bot: 'Yes', user: 'Aggregate operational metrics only' },
-	{ use: 'Training our own AI models (ranking, extraction, classification, phishing detection)', bot: 'Yes, unless you opt out (section 4)', user: 'Never', strong: true },
+	{ use: 'Training our own AI models (ranking, extraction and classification)', bot: 'Yes, unless you opt out (section 4)', user: 'Never', strong: true },
 	{ use: 'Selling or licensing raw crawled pages or datasets to third parties', bot: 'No', user: 'No', strong: true },
 	{ use: 'Security, abuse prevention, legal compliance', bot: 'Yes', user: 'Yes' },
 ]
@@ -67,7 +66,7 @@ const keyPoints = [
 	{ icon: Bot, title: 'Results, not data', description: 'We sell search results and insights. We never sell or license raw copies of your pages.' },
 	{ icon: Ban, title: 'Easy to block', description: 'Block sabakobot, sabako-user, or only AI training with sabako-extended, in your robots.txt.' },
 	{ icon: ShieldCheck, title: 'Public pages only', description: 'No logins, no paywalls, no CAPTCHA solving, no private systems.' },
-	{ icon: Mail, title: 'Talk to a human', description: 'bot@sabako.id for crawl issues, abuse-report@sabako.id if you were flagged by mistake.' },
+	{ icon: Mail, title: 'Talk to a human', description: 'bot@sabako.id for crawl issues and block requests.' },
 ]
 
 const th = 'py-2 px-3 border border-(--border) font-mono text-(--text-subtle) uppercase text-left'
@@ -170,10 +169,15 @@ export default function BotPage() {
 					<h3 className={h3}>Allow search indexing, opt out of AI training</h3>
 					<code className={code}>{blockTraining}</code>
 					<h3 className={h3}>Block fetches made for our customers</h3>
+					<p>
+						sabako-user follows robots.txt before every page it opens. A group that names sabako-user applies to it;
+						otherwise the <code className="font-mono text-(--text)">User-agent: *</code> group applies, exactly as for
+						sabakobot. To block sabako-user only, name it:
+					</p>
 					<code className={code}>{blockUser}</code>
 					<p>
-						sabako-user only follows rules that name it. A <code className="font-mono text-(--text)">User-agent: *</code> rule
-						does not apply to it, the same way it does not apply to a person visiting your site in a browser.
+						A <code className="font-mono text-(--text)">User-agent: *</code> rule blocks both sabakobot and sabako-user
+						unless you give either its own group.
 					</p>
 					<p>We also honour these AI-training opt-outs:</p>
 					<ul className="list-disc list-outside pl-5">
@@ -191,39 +195,7 @@ export default function BotPage() {
 						Opt-outs apply from our next crawl of your site, and your content is excluded from all future training runs.
 					</p>
 
-					<h2 id="brand-protection" className="text-2xl font-bold text-(--text) pt-8">5. Fraud, phishing and brand protection</h2>
-					<p>
-						We help organisations find and act on phishing pages, fake stores, lookalike domains and other impersonation
-						of their brand.
-					</p>
-					<ul className="list-disc list-outside pl-5 space-y-2">
-						<li>
-							<strong className="text-(--text)">Discovery:</strong> we monitor public signals such as newly registered and
-							lookalike domains, certificate transparency logs, search results and our own crawl.
-						</li>
-						<li>
-							<strong className="text-(--text)">Verification fetches:</strong> phishing sites often hide from known
-							crawlers. To check a suspected fraudulent URL, we may fetch it with a standard browser identity instead of
-							the sabakobot token, and regardless of its robots.txt. We do this only for URLs already flagged as
-							suspected fraud, never for general crawling, and the content is never used for our index or AI training
-							beyond fraud detection.
-						</li>
-						<li>
-							<strong className="text-(--text)">Evidence:</strong> for confirmed cases we keep screenshots, page source,
-							DNS, WHOIS and certificate records as evidence for the duration of the case and up to 12 months.
-						</li>
-						<li>
-							<strong className="text-(--text)">Action:</strong> on behalf of the brand owner, and with their
-							authorisation, we may report confirmed cases to registrars, hosting providers, browser safe-browsing lists
-							and the relevant Indonesian authorities.
-						</li>
-					</ul>
-					<p>
-						If you believe your site was flagged by mistake, contact{' '}
-						<a href="mailto:abuse-report@sabako.id" className="text-(--text) underline">abuse-report@sabako.id</a> and we will review it.
-					</p>
-
-					<h2 id="personal-data" className="text-2xl font-bold text-(--text) pt-8">6. Personal data</h2>
+					<h2 id="personal-data" className="text-2xl font-bold text-(--text) pt-8">5. Personal data</h2>
 					<p>
 						Public pages sometimes contain personal data. We follow Indonesia&apos;s Personal Data Protection Law (UU No. 27
 						Tahun 2022):
@@ -234,8 +206,7 @@ export default function BotPage() {
 							training data.
 						</li>
 						<li>
-							We do not use crawled data to identify or profile individuals, except where needed to investigate
-							confirmed fraud cases (section 5).
+							We do not use crawled data to identify or profile individuals.
 						</li>
 						<li>
 							You can ask us to remove content about you from our index at{' '}
@@ -244,7 +215,7 @@ export default function BotPage() {
 						</li>
 					</ul>
 
-					<h2 id="behaviour" className="text-2xl font-bold text-(--text) pt-8">7. Crawl behaviour</h2>
+					<h2 id="behaviour" className="text-2xl font-bold text-(--text) pt-8">6. Crawl behaviour</h2>
 					<ul className="list-disc list-outside pl-5">
 						<li>
 							We limit concurrent requests per site and slow down automatically on 429/503 responses or slow responses.
@@ -257,7 +228,7 @@ export default function BotPage() {
 						<li>sabako-user fetches exactly one page per request, never follows links, and is rate limited per site and per end user.</li>
 					</ul>
 
-					<h2 id="verify" className="text-2xl font-bold text-(--text) pt-8">8. Verify it&apos;s really us</h2>
+					<h2 id="verify" className="text-2xl font-bold text-(--text) pt-8">7. Verify it&apos;s really us</h2>
 					<p>
 						Check the source IP of a request against our published lists:
 					</p>
@@ -283,16 +254,12 @@ export default function BotPage() {
 						timestamp and we will check it for you.
 					</p>
 
-					<h2 id="contact" className="text-2xl font-bold text-(--text) pt-8">9. Contact</h2>
+					<h2 id="contact" className="text-2xl font-bold text-(--text) pt-8">8. Contact</h2>
 					<ul className="list-disc list-outside pl-5">
 						<li>
 							Crawling issues, rate complaints and block requests:{' '}
 							<a href="mailto:bot@sabako.id" className="text-(--text) underline">bot@sabako.id</a> (we aim to respond
 							within 2 business days)
-						</li>
-						<li>
-							Wrongly flagged as fraud:{' '}
-							<a href="mailto:abuse-report@sabako.id" className="text-(--text) underline">abuse-report@sabako.id</a>
 						</li>
 						<li>
 							Personal data requests:{' '}
