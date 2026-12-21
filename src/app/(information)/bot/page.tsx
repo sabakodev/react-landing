@@ -20,7 +20,7 @@ const agents = [
 	{
 		token: 'sabako-user',
 		does: 'Fetches a page only when a person, or an AI agent acting for a person, asks for it in real time.',
-		robots: 'Yes, always. Rules that name sabako-user apply; when no rule names it, User-agent: * applies. It never crawls on its own or follows links beyond the request.',
+		robots: 'Yes, always. Rules that name sabako-user apply; when no rule names it, User-agent: * applies. It never crawls on its own; it opens only the pages the person or agent navigates to.',
 	},
 	{
 		token: 'sabako-extended',
@@ -29,10 +29,14 @@ const agents = [
 	},
 ]
 
-const userAgents = `Mozilla/5.0 (compatible; sabakobot/1.0; +https://sabako.id/bot)
-Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabakobot/1.0 (+https://sabako.id/bot)
-sabako-user/1.0 (+https://sabako.id/bot)
-Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)`
+const userAgents = [
+	{ label: 'sabakobot', ua: 'Mozilla/5.0 (compatible; sabakobot/1.0; +https://sabako.id/bot)' },
+	{ label: 'sabakobot', ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabakobot/1.0 (+https://sabako.id/bot)' },
+	{ label: 'sabako-user', ua: 'sabako-user/1.0 (+https://sabako.id/bot)' },
+	{ label: 'sabako-user', ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)' },
+]
+
+const uaExample = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)'
 
 const never = [
 	'Log in, or bypass paywalls, logins or access controls',
@@ -43,13 +47,13 @@ const never = [
 ]
 
 const uses = [
-	{ use: 'Delivering search results and extracted content to our customers', bot: 'Yes', user: 'Yes, for that request only' },
+	{ use: 'Delivering the page a customer requested, to that customer only', bot: 'Yes, search results and extracted content for that request', user: 'Yes, the pages their browser session loads, for that session only' },
 	{ use: 'Short-term caching (up to 7 days for articles, 24 hours for home and news pages)', bot: 'Yes', user: 'Yes, short-term, never linked to who asked' },
 	{ use: 'Building our search index and retrieval systems (including embeddings)', bot: 'Yes', user: 'No' },
 	{ use: 'Content and brand monitoring: alerts and reports for our customers (mentions, changes, impersonation)', bot: 'Yes', user: 'No' },
 	{ use: 'Aggregate data analysis (link graph, freshness, language, site health, spam and quality signals)', bot: 'Yes', user: 'Aggregate operational metrics only' },
 	{ use: 'Training our own AI models (ranking, extraction and classification)', bot: 'Yes, unless you opt out (section 4)', user: 'Never', strong: true },
-	{ use: 'Selling or licensing raw crawled pages or datasets to third parties', bot: 'No', user: 'No', strong: true },
+	{ use: 'Selling or licensing pages or datasets to anyone other than the customer who requested them', bot: 'No', user: 'No', strong: true },
 	{ use: 'Security, abuse prevention, legal compliance', bot: 'Yes', user: 'Yes' },
 ]
 
@@ -120,7 +124,19 @@ export default function BotPage() {
 						</table>
 					</div>
 					<p>User-Agent strings:</p>
-					<code className={code}>{userAgents}</code>
+					<div className="space-y-3">
+						{userAgents.map((a) => (
+							<div key={a.ua}>
+								<p className="text-xs font-mono text-(--text-subtle) mb-1">{a.label}</p>
+								<code className={code}>{a.ua}</code>
+							</div>
+						))}
+					</div>
+					<p>
+						<code className="font-mono text-(--text)">{'{version}'}</code> is the major version of the Chromium we run,
+						written as Chrome writes it (<code className="font-mono text-(--text)">{'<major>.0.0.0'}</code>). Today:
+					</p>
+					<code className={code}>{uaExample}</code>
 					<p>Token matching is case-insensitive.</p>
 
 					<h2 id="access" className="text-2xl font-bold text-(--text) pt-8">2. What we access, and what we never do</h2>
@@ -225,7 +241,15 @@ export default function BotPage() {
 							(<code className="font-mono text-(--text)">If-Modified-Since</code> / ETag) to avoid refetching unchanged pages.
 						</li>
 						<li>sabakobot fetches from our own servers, not through residential proxies.</li>
-						<li>sabako-user fetches exactly one page per request, never follows links, and is rate limited per site and per end user.</li>
+						<li>
+							For pages a customer requests, sabakobot fetches exactly one page per request, never follows links, and is
+							rate limited per site, per customer and per end user.
+						</li>
+						<li>
+							sabako-user is a browser a person, or an AI agent acting for a person, drives in real time. It opens only
+							the pages they navigate to, never crawls on its own, and checks robots.txt before each navigation. Each
+							session is one browser, limited in duration and billed per minute.
+						</li>
 					</ul>
 
 					<h2 id="verify" className="text-2xl font-bold text-(--text) pt-8">7. Verify it&apos;s really us</h2>
