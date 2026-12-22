@@ -714,7 +714,7 @@ export const services: Service[] = [
 			{
 				name: 'ExploiterID',
 				role: 'Our product',
-				blurb: 'Our own security platform: a CVE monitoring API and open security tools.',
+				blurb: 'Our own platform, now home of RoxyAI: one OpenAI-compatible API for many language models.',
 				href: 'https://exploiter.id/',
 			},
 			{
@@ -810,7 +810,7 @@ export const services: Service[] = [
 				{
 					name: 'ExploiterID',
 					role: 'Produk kami',
-					blurb: 'Platform keamanan milik kami: API pemantauan CVE dan open security tools.',
+					blurb: 'Platform milik kami, kini rumah bagi RoxyAI: satu API yang kompatibel dengan OpenAI untuk banyak model bahasa.',
 					href: 'https://exploiter.id/',
 				},
 				{
