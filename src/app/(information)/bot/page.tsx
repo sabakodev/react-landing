@@ -29,11 +29,22 @@ const agents = [
 	},
 ]
 
+// One block per agent, one User-Agent string per line.
 const userAgents = [
-	{ label: 'sabakobot', ua: 'Mozilla/5.0 (compatible; sabakobot/1.0; +https://sabako.id/bot)' },
-	{ label: 'sabakobot', ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabakobot/1.0 (+https://sabako.id/bot)' },
-	{ label: 'sabako-user', ua: 'sabako-user/1.0 (+https://sabako.id/bot)' },
-	{ label: 'sabako-user', ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)' },
+	{
+		label: 'sabakobot',
+		uas: [
+			'Mozilla/5.0 (compatible; sabakobot/1.0; +https://sabako.id/bot)',
+			'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabakobot/1.0 (+https://sabako.id/bot)',
+		],
+	},
+	{
+		label: 'sabako-user',
+		uas: [
+			'sabako-user/1.0 (+https://sabako.id/bot)',
+			'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version} Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)',
+		],
+	},
 ]
 
 const uaExample = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 sabako-user/1.0 (+https://sabako.id/bot)'
@@ -126,9 +137,9 @@ export default function BotPage() {
 					<p>User-Agent strings:</p>
 					<div className="space-y-3">
 						{userAgents.map((a) => (
-							<div key={a.ua}>
+							<div key={a.label}>
 								<p className="text-xs font-mono text-(--text-subtle) mb-1">{a.label}</p>
-								<code className={code}>{a.ua}</code>
+								<code className={code}>{a.uas.join('\n')}</code>
 							</div>
 						))}
 					</div>
