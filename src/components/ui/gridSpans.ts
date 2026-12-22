@@ -11,6 +11,7 @@ const SPAN = {
 	5: 'lg:col-span-5',
 	6: 'lg:col-span-6',
 	7: 'lg:col-span-7',
+	8: 'lg:col-span-8',
 	12: 'lg:col-span-12',
 } as const
 
@@ -36,10 +37,8 @@ export function bentoSpans(count: number, { withCta = false, preferPairs = false
 
 	if (withCta) {
 		if (remainder === 0) return { items, cta: SPAN[12] }
-		if (remainder === 1) {
-			items[count - 1] = SPAN[5]
-			return { items, cta: SPAN[7] }
-		}
+		// A lone last item keeps its one-third width; the CTA takes the other two thirds
+		if (remainder === 1) return { items, cta: SPAN[8] }
 		return { items, cta: SPAN[4] }
 	}
 
@@ -49,4 +48,18 @@ export function bentoSpans(count: number, { withCta = false, preferPairs = false
 		items[count - 2] = SPAN[6]
 	}
 	return { items }
+}
+
+/**
+ * Featured items first, each across the full row; the rest follow with
+ * bentoSpans (two per row when the count is even).
+ */
+export function featuredFirst<T extends { featured?: boolean }>(list: T[]): { item: T; span: string }[] {
+	const featured = list.filter((x) => x.featured)
+	const rest = list.filter((x) => !x.featured)
+	const restSpans = bentoSpans(rest.length, { preferPairs: true }).items
+	return [
+		...featured.map((item) => ({ item, span: SPAN[12] })),
+		...rest.map((item, i) => ({ item, span: restSpans[i] })),
+	]
 }

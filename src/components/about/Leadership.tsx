@@ -21,7 +21,6 @@ const leaders: Leader[] = [
 	{
 		name: 'Api Rahman',
 		title: 'The Engineer',
-		handle: 'rnd.sh',
 		description: 'Engineering and R&D. Turns product decisions into systems that hold up in production.',
 		linkedin: 'https://www.linkedin.com/in/api-al-rahman/',
 	},
