@@ -67,6 +67,25 @@ export type Work = {
 
 const archivedWorks: Work[] = ([
 	{
+		id: 'iaas-infrastructure-optimization',
+		slug: 'iaas-infrastructure-optimization',
+		title: 'L7-Resilient Infrastructure for an IaaS Platform',
+		client: 'IaaS Provider',
+		year: '2025',
+		type: 'web',
+		category: 'Cloud Infrastructure',
+		description:
+			'Infrastructure optimisation and Layer 7 protection for an IaaS platform serving billions of requests a day, built on Kubernetes, DigitalOcean Kubernetes (DOKS) and Cloudflare.',
+		challenge:
+			'Billions of requests a day, most of them transactional and blended with attack traffic. Caching at random would break transactional requests, blocking blindly would turn away real users, and a monolithic architecture had to be sized for peak load around the clock.',
+		solution:
+			'Rather than recreating a CDN, we built on top of one. We connected Cloudflare, DOKS and Kubernetes for orchestration and moved the monolith to orchestrated horizontal scaling that keeps server utilisation matched to demand. Cache is tiered across the CDN by file type and request type, so static assets are served from the edge while transactional requests always reach the origin.',
+		outcome:
+			"The platform now withstands Layer 7 attacks: its largest recorded DDoS peaked at about 12 billion requests in one hour. Its customers' apps are also served faster than before.",
+		tags: ['Kubernetes', 'DOKS', 'Cloudflare', 'Horizontal Scaling', 'L7 DDoS Mitigation', 'Tiered Caching'],
+		featured: true,
+	},
+	{
 		id: 'enterprise-erp',
 		slug: 'enterprise-erp',
 		title: 'Enterprise Resource Planning System',

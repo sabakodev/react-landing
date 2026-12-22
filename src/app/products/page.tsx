@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import { ProductStatusBadge } from '@/components/products/ProductStatusBadge'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { bentoSpans } from '@/components/ui/gridSpans'
+import { featuredFirst } from '@/components/ui/gridSpans'
 import { products } from '@/lib/products'
 import { breadcrumb, softwareApplication } from '@/lib/seo/jsonld'
 import { pageMetadata } from '@/lib/seo/metadata'
 
 export const metadata: Metadata = pageMetadata({
-	title: 'Products — SERP API and Styx Crawler',
+	title: 'Products — RoxyAI, SERP API and Styx Crawler',
 	description:
-		'Infrastructure built and operated by SABAKO: a SERP API and Styx, an invite-only crawler-as-a-service.',
+		'Infrastructure built and operated by SABAKO: RoxyAI, an OpenAI-compatible LLM router; a SERP API; and Styx, an invite-only crawler-as-a-service.',
 	path: '/products',
 })
 
 export default function ProductsPage() {
-	const spans = bentoSpans(products.length, { preferPairs: true })
+	const cards = featuredFirst(products)
 
 	return (
 		<article>
@@ -44,49 +44,78 @@ export default function ProductsPage() {
 			<section className="py-20" aria-label="Our products">
 				<div className="mx-auto max-w-7xl px-6 lg:px-8">
 					<div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-(--border) border border-(--border)">
-						{products.map((product, i) => (
-							<div
-								key={product.id}
-								id={product.id}
-								className={`${spans.items[i]} bg-(--bg) p-10 flex flex-col`}
-							>
-								<div className="mb-8">
-									<ProductStatusBadge status={product.status} />
-								</div>
-
-								{product.descriptor && (
-									<p className="text-xs font-mono uppercase tracking-widest text-(--text-subtle) mb-2">
-										{product.descriptor}
-									</p>
-								)}
-
-								<h2 className="text-3xl font-bold text-(--text) mb-6">{product.name}</h2>
-
-								<p className="text-sm text-(--text-muted) leading-relaxed flex-1 mb-8">{product.tagline}</p>
-
-								<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-									<TrackedLink
-										href={product.cta.href}
-										label={`${product.name}: ${product.cta.label}`}
-										section="products"
-										className="inline-flex items-center gap-2 px-5 py-2.5 bg-(--text) text-(--bg) text-sm font-medium hover:opacity-80 transition-opacity group"
-									>
-										{product.cta.label}
-										<ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-									</TrackedLink>
-									{product.secondary && (
-										<TrackedLink
-											href={product.secondary.href}
-											label={`${product.name}: ${product.secondary.label}`}
-											section="products"
-											className="text-sm font-mono text-(--brand) hover-underline"
-										>
-											{product.secondary.label}
-										</TrackedLink>
+						{cards.map(({ item: product, span }) => {
+							const external = product.cta.href.startsWith('http')
+							const CtaIcon = external ? ArrowUpRight : ArrowRight
+							return (
+								<div
+									key={product.id}
+									id={product.id}
+									className={`${span} relative overflow-hidden bg-(--bg) flex flex-col ${product.featured ? 'p-10 lg:p-14' : 'p-10'}`}
+								>
+									{product.featured && (
+										<>
+											{/* Brand rule and warm glow mark the featured product */}
+											<div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-(--brand)" />
+											<div
+												aria-hidden="true"
+												className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full"
+												style={{ background: 'radial-gradient(circle, color-mix(in oklab, var(--brand) 22%, transparent) 0%, transparent 70%)' }}
+											/>
+										</>
 									)}
+
+									<div className="relative flex flex-wrap items-center gap-3 mb-8">
+										{product.featured && (
+											<span className="text-xs font-mono uppercase tracking-widest text-(--brand)">Featured</span>
+										)}
+										<ProductStatusBadge status={product.status} />
+									</div>
+
+									{product.descriptor && (
+										<p className="relative text-xs font-mono uppercase tracking-widest text-(--text-subtle) mb-2">
+											{product.descriptor}
+										</p>
+									)}
+
+									<h2
+										className={`relative font-bold text-(--text) mb-6 ${product.featured ? 'text-4xl lg:text-6xl tracking-tight' : 'text-3xl'}`}
+									>
+										{product.name}
+									</h2>
+
+									<p
+										className={`relative text-(--text-muted) leading-relaxed flex-1 mb-8 ${product.featured ? 'text-lg max-w-2xl' : 'text-sm'}`}
+									>
+										{product.tagline}
+									</p>
+
+									<div className="relative flex flex-wrap items-center gap-x-6 gap-y-3">
+										<TrackedLink
+											href={product.cta.href}
+											label={`${product.name}: ${product.cta.label}`}
+											section="products"
+											{...(external ? { target: '_blank', rel: 'noopener' } : {})}
+											className={`inline-flex items-center gap-2 text-sm font-medium hover:opacity-80 transition-opacity group ${product.featured ? 'px-6 py-3 bg-(--brand) text-white' : 'px-5 py-2.5 bg-(--text) text-(--bg)'}`}
+										>
+											{product.cta.label}
+											<CtaIcon size={14} className="transition-transform group-hover:translate-x-1" />
+											{external && <span className="sr-only">(opens in a new tab)</span>}
+										</TrackedLink>
+										{product.secondary && (
+											<TrackedLink
+												href={product.secondary.href}
+												label={`${product.name}: ${product.secondary.label}`}
+												section="products"
+												className="text-sm font-mono text-(--brand) hover-underline"
+											>
+												{product.secondary.label}
+											</TrackedLink>
+										)}
+									</div>
 								</div>
-							</div>
-						))}
+							)
+						})}
 					</div>
 				</div>
 			</section>

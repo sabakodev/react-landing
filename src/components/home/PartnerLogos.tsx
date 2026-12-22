@@ -22,7 +22,7 @@ type Partner = {
 	domain: string
 	blurb: string
 	logo: Logo
-	/** Colour logo: shows its own colours on hover, also in dark mode, and is a one-colour silhouette while washed */
+	/** Colour logo: always shown as a one-colour silhouette, so it stays washed like the rest, even on hover */
 	colour?: boolean
 }
 
@@ -63,10 +63,9 @@ const partners: Partner[] = [
 const LOGO_HEIGHT = 24
 
 function imageFilter(colour?: boolean) {
-	// Black logos stay inverted in dark mode so they never vanish into the background
-	return colour
-		? 'brightness-0 dark:invert group-hover:brightness-100 group-hover:invert-0 group-focus-visible:brightness-100 group-focus-visible:invert-0'
-		: 'dark:invert'
+	// Black logos stay inverted in dark mode so they never vanish into the background.
+	// Colour logos are flattened to black first, so hover never brings their colours back.
+	return colour ? 'brightness-0 dark:invert' : 'dark:invert'
 }
 
 function PartnerLogo({ partner }: { partner: Partner }) {

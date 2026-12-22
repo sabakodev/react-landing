@@ -4,7 +4,7 @@
  * do not add feature claims, numbers or pricing here.
  */
 
-export type ProductStatus = 'public' | 'invite-only'
+export type ProductStatus = 'live' | 'public' | 'invite-only'
 
 export type Product = {
 	id: string
@@ -14,14 +14,26 @@ export type Product = {
 	tagline: string
 	cta: { label: string; href: string }
 	secondary?: { label: string; href: string }
+	/** Shown first, across the full width, with extra emphasis */
+	featured?: boolean
 }
 
 export const PRODUCT_STATUS_LABEL: Record<ProductStatus, string> = {
+	live: 'Live',
 	public: 'Available on request',
 	'invite-only': 'Invite only',
 }
 
 export const products: Product[] = [
+	{
+		id: 'roxyai',
+		name: 'RoxyAI',
+		descriptor: 'LLM API router · exploiter.id',
+		status: 'live',
+		tagline: 'One OpenAI-compatible API that sends each request to the model that fits its cost, speed and quality budget.',
+		cta: { label: 'Try RoxyAI', href: 'https://exploiter.id/?utm_source=sabako.id&utm_medium=referral&utm_campaign=products' },
+		featured: true,
+	},
 	{
 		id: 'serp',
 		name: 'SERP API',

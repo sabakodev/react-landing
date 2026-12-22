@@ -2,11 +2,11 @@ import { ArrowRight } from 'lucide-react'
 import { TrackedLink } from '@/components/analytics/TrackedLink'
 import { ProductStatusBadge } from '@/components/products/ProductStatusBadge'
 import { Reveal } from '@/components/ui/Reveal'
-import { bentoSpans } from '@/components/ui/gridSpans'
+import { featuredFirst } from '@/components/ui/gridSpans'
 import { products } from '@/lib/products'
 
 export function ProductsStrip() {
-	const spans = bentoSpans(products.length, { preferPairs: true })
+	const cards = featuredFirst(products)
 
 	return (
 		<section className="pb-28" aria-labelledby="products-heading">
@@ -21,16 +21,19 @@ export function ProductsStrip() {
 				</Reveal>
 
 				<div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-(--border) border border-(--border)">
-					{products.map((product, i) => (
+					{cards.map(({ item: product, span }) => (
 						<TrackedLink
 							key={product.id}
 							href="/products"
 							label={product.name}
 							section="home-products"
-							className={`${spans.items[i]} group bg-(--bg) p-8 flex flex-col hover:bg-(--bg-subtle) transition-colors`}
+							className={`${span} relative group bg-(--bg) p-8 flex flex-col hover:bg-(--bg-subtle) transition-colors`}
 						>
+							{product.featured && (
+								<div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-(--brand)" />
+							)}
 							<div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-								<h3 className="text-2xl font-bold text-(--text) group-hover:text-(--brand) transition-colors">
+								<h3 className={`${product.featured ? 'text-3xl lg:text-4xl' : 'text-2xl'} font-bold text-(--text) group-hover:text-(--brand) transition-colors`}>
 									{product.name}
 								</h3>
 								<ProductStatusBadge status={product.status} />
