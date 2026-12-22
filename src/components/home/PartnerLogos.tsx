@@ -42,7 +42,7 @@ const partners: Partner[] = [
 	{
 		name: 'ExploiterID',
 		domain: 'exploiter.id',
-		blurb: 'CVE monitoring API and open security tools.',
+		blurb: 'Home of RoxyAI, an OpenAI-compatible LLM API.',
 		logo: { kind: 'text', className: "font-['Helvetica_Neue',Helvetica,Arial,sans-serif] font-bold text-xl tracking-tight" },
 	},
 	{
